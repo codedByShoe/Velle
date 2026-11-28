@@ -78,7 +78,7 @@ test("the documentation publishes every Blazor component, roadmap CSS page, asse
   const full = docs("llms-full.txt")
   assert.match(llms, /^# Velle\n\n> /)
   for (const name of names) {
-    assert.ok(llms.includes(`https://codedbyshoe.github.io/velle-css/${name}.md)`), name)
+    assert.ok(llms.includes(`https://codedbyshoe.github.io/Velle/${name}.md)`), name)
     assert.ok(full.includes(docs(name + ".md")), name)
   }
 

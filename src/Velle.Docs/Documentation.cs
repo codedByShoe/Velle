@@ -10,8 +10,8 @@ namespace Velle.Docs;
 
 internal sealed class Documentation(Registry registry, Bundles bundles, string version, string blazorVersion)
 {
-    public const string Repository = "https://github.com/codedbyshoe/velle-css";
-    public const string SiteUrl = "https://codedbyshoe.github.io/velle-css/";
+    public const string Repository = "https://github.com/codedByShoe/Velle";
+    public const string SiteUrl = "https://codedbyshoe.github.io/Velle/";
     public static readonly string[] Categories = ["Elements", "Forms", "Overlays", "Layout", "Behaviors"];
     private static readonly Regex DemoAttribute = new(" data-demo-[a-z-]+=\"[^\"]*\"");
     private static readonly Regex SafeHeight = new(@"\A(?:[0-9]+(?:\.[0-9]+)?(?:rem|em|px|vh|vw|%)?|auto)\z");

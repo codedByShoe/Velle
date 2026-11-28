@@ -306,7 +306,7 @@ npm run test:tool                     # verify legacy Velle.Tool CLI
 
 ## Legacy Framework-Agnostic Assets & CLI
 
-Before pivoting to Blazor Static SSR, this repository distributed a framework-agnostic CSS/JS registry via a .NET CLI tool (`Velle.Tool`), static CDN bundles (`dist/`), and a static documentation site (`src/Velle.Docs`, published at https://codedbyshoe.github.io/velle-css/).
+Before pivoting to Blazor Static SSR, this repository distributed a framework-agnostic CSS/JS registry via a .NET CLI tool (`Velle.Tool`), static CDN bundles (`dist/`), and a static documentation site (`src/Velle.Docs`, published at https://codedbyshoe.github.io/Velle/).
 
 Those projects (`registry/`, `dist/`, `src/Velle.Tool`, and `src/Velle.Docs`) remain in the repository during the transition while styles and components are migrated into `Velle.Blazor`.
 

@@ -85,6 +85,6 @@ internal sealed class Bundles(Registry registry, string version)
         Entries(component => component.Library is null, extension);
 
     private string Header() =>
-        $"/*!\n * velle-css {version} | MIT License | {Documentation.Repository}\n" +
+        $"/*!\n * Velle {version} | MIT License | {Documentation.Repository}\n" +
         " * Based on css-zero by Lázaro Nixon (https://github.com/lazaronixon/css-zero)\n */\n";
 }

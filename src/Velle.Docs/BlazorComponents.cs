@@ -2731,7 +2731,7 @@ internal static class BlazorComponents
                     """
                     <VelleWebShare Title="Velle.Blazor"
                                    Text="Plain CSS + Alpine.js CSP components for Blazor Static SSR."
-                                   Url="https://codedbyshoe.github.io/velle-css/" />
+                                   Url="https://codedbyshoe.github.io/Velle/" />
                     """),
             ],
             Parameters:

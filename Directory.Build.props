@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <VelleBlazorVersion>0.1.0-alpha.1</VelleBlazorVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/codedbyshoe/velle-css</RepositoryUrl>
+    <RepositoryUrl>https://github.com/codedByShoe/Velle</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>

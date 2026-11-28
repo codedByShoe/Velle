@@ -1,5 +1,5 @@
 /*!
- * velle-css 0.3.1 | MIT License | https://github.com/codedbyshoe/velle-css
+ * Velle 0.3.1 | MIT License | https://github.com/codedByShoe/Velle
  * Based on css-zero by Lázaro Nixon (https://github.com/lazaronixon/css-zero)
  */
 
