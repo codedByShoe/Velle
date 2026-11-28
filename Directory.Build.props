@@ -3,8 +3,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <VelleBlazorVersion>0.1.0-alpha.1</VelleBlazorVersion>
+    <VelleBlazorVersion>0.1.0-alpha.2</VelleBlazorVersion>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://codedbyshoe.github.io/Velle/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/codedByShoe/Velle</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

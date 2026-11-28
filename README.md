@@ -25,10 +25,10 @@ A **Blazor Static SSR** component library built on plain CSS design tokens and [
 
 ### 1. Install the package
 
-Install `Velle.Blazor` (`0.1.0-alpha.1`) from [NuGet.org](https://www.nuget.org/packages/Velle.Blazor/0.1.0-alpha.1):
+Install `Velle.Blazor` (`0.1.0-alpha.2`) from [NuGet.org](https://www.nuget.org/packages/Velle.Blazor/0.1.0-alpha.2):
 
 ```sh
-dotnet add package Velle.Blazor --version 0.1.0-alpha.1
+dotnet add package Velle.Blazor --version 0.1.0-alpha.2
 ```
 
 ### 2. Import the namespace
