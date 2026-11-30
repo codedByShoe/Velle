@@ -221,10 +221,10 @@ public sealed class VelleElementsTests : BunitContext
         Assert.Equal("inline-size: 10rem; block-size: 2rem", skel.Find("div").GetAttribute("style"));
 
         var decorativeIcon = Render<VelleIcon>(p => p.Add(x => x.Name, "search"));
-        Assert.Equal("true", decorativeIcon.Find("span").GetAttribute("aria-hidden"));
+        Assert.Equal("true", decorativeIcon.Find("svg.icon.icon--search").GetAttribute("aria-hidden"));
         var labeledIcon = Render<VelleIcon>(p => p.Add(x => x.Name, "circle-check").Add(x => x.Label, "Verified"));
-        Assert.Equal("img", labeledIcon.Find("span").GetAttribute("role"));
-        Assert.Equal("Verified", labeledIcon.Find("span").GetAttribute("aria-label"));
+        Assert.Equal("img", labeledIcon.Find("svg.icon.icon--circle-check").GetAttribute("role"));
+        Assert.Equal("Verified", labeledIcon.Find("svg.icon.icon--circle-check").GetAttribute("aria-label"));
 
         var kbd = Render<VelleKbd>(p => p.Add(x => x.Tooltip, true).AddChildContent("⌘ K"));
         Assert.Equal("kbd kbd--tooltip", kbd.Find("kbd").GetAttribute("class"));
@@ -261,5 +261,30 @@ public sealed class VelleElementsTests : BunitContext
             .Add(r => r.Selectable, true)
             .Add(r => r.Title, "Alerts"));
         Assert.Contains("list-row--check", selectableRow.Find("label.list-row").GetAttribute("class")!.Split(' '));
+    }
+
+    [Fact]
+    public void VelleIconRendersFullLucideCatalogAsInlineSvgAndFallsBackToSpanForLoadingOrCustomIcons()
+    {
+        Assert.True(VelleIcons.Count > 2000);
+        Assert.True(VelleIcons.Contains("rocket"));
+        Assert.True(VelleIcons.Contains("home"));
+
+        var rocket = Render<VelleIcon>(p => p
+            .Add(x => x.Name, "rocket")
+            .Add(x => x.StrokeWidth, 1.5)
+            .Add(x => x.Label, "Launch"));
+        var svg = rocket.Find("svg.icon.icon--rocket");
+        Assert.Equal("0 0 24 24", svg.GetAttribute("viewBox"));
+        Assert.Equal("1.5", svg.GetAttribute("stroke-width"));
+        Assert.Equal("img", svg.GetAttribute("role"));
+        Assert.Equal("Launch", svg.GetAttribute("aria-label"));
+        Assert.NotEmpty(svg.Children);
+
+        var loading = Render<VelleIcon>(p => p.Add(x => x.Name, "loading"));
+        Assert.Equal("true", loading.Find("span.icon.icon--loading").GetAttribute("aria-hidden"));
+
+        var custom = Render<VelleIcon>(p => p.Add(x => x.Name, "custom-brand"));
+        Assert.NotNull(custom.Find("span.icon.icon--custom-brand"));
     }
 }

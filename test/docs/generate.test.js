@@ -115,6 +115,20 @@ test("the documentation publishes every Blazor component, roadmap CSS page, asse
   assert.ok(docs("assets/blazor/Velle.Blazor.lib.module.js").includes("afterWebStarted"))
   assert.ok(docs("assets/blazor-boot.js").includes("Velle.Blazor.lib.module.js"))
   assert.match(docs("index.html"), /data-docs-search/)
+
+  // Every <span class="... icon--*"> must be defined in dist/velle.css, and inline Lucide <svg class="... icon--*"> must have SVG content
+  const velleCss = readFileSync(join(generated, "dist", "velle.css"), "utf8")
+  const definedIcons = new Set([...velleCss.matchAll(/\.icon--([a-z0-9-]+)\b/g)].map(m => m[1]))
+  for (const page of blazorPages) {
+    const html = docs(page + ".html")
+    for (const [, iconName] of html.matchAll(/<span\b[^>]*\bclass="[^"]*\bicon--([a-z0-9-]+)\b/g)) {
+      assert.ok(definedIcons.has(iconName), `${page}.html <span class="icon--${iconName}"> is undefined in dist/velle.css`)
+    }
+    for (const [, iconName, body] of html.matchAll(/<svg\b[^>]*\bclass="[^"]*\bicon--([a-z0-9-]+)\b[^>]*>([\s\S]*?)<\/svg>/g)) {
+      assert.ok(body.trim().length > 0, `${page}.html <svg class="icon--${iconName}"> rendered empty SVG body`)
+    }
+  }
+  assert.match(docs("velle-icon.html"), /<svg[^>]*icon--rocket/)
 })
 
 test("regeneration removes retired htmx files and documentation links", () => {

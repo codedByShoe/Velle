@@ -637,3 +637,37 @@
 .tok-fn { color: var(--tok-fn); }
 .tok-number { color: var(--tok-number); }
 .tok-punct { color: var(--tok-punct); }
+
+/* Bundled icon gallery on VelleIcon docs */
+.docs-icon-grid {
+  display: grid;
+  gap: var(--size-2);
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  inline-size: 100%;
+}
+
+.docs-icon-tile {
+  align-items: center;
+  background-color: var(--color-bg);
+  border: var(--border) solid var(--color-border-light);
+  border-radius: var(--rounded-lg);
+  color: var(--color-text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-xs);
+  gap: var(--size-2);
+  padding: var(--size-3) var(--size-2);
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.docs-icon-tile:hover {
+  background-color: var(--docs-accent-soft);
+  border-color: var(--docs-accent-border);
+}
+
+.docs-icon-tile span:last-child {
+  color: var(--color-text-subtle);
+  word-break: break-word;
+}

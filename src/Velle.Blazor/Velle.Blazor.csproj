@@ -12,6 +12,8 @@
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <Content Remove="wwwroot/lib/README.md" />
     <None Include="wwwroot/lib/README.md" />
+    <EmbeddedResource Include="Internal/lucide-icons.json.br" LogicalName="Velle.Blazor.lucide-icons.json.br" />
+    <None Include="Internal/LUCIDE_LICENSE.txt" Pack="true" PackagePath="/" />
     <Content Include="../../dist/velle.css" Link="wwwroot/css/velle.css"
              ContentRoot="$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '../../dist'))" />
     <Content Include="../../dist/adapters/datepicker.css" Link="wwwroot/css/datepicker.css"

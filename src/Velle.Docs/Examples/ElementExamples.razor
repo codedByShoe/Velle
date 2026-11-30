@@ -9,7 +9,7 @@
     case "alert-variants":
         <div class="flex flex-col gap" style="max-inline-size: 30rem">
             <VelleAlert Title="Deployment succeeded" Icon="circle-check">
-                Version <code>0.1.0-alpha.2</code> is live with zero circuit overhead.
+                Version <code>0.1.0-alpha.3</code> is live with zero circuit overhead.
             </VelleAlert>
             <VelleAlert Variant="VelleAlertVariant.Negative" Title="Build failed" Icon="circle-alert">
                 Fix compilation errors before publishing the package.
@@ -138,14 +138,37 @@
 
     case "icon-basic":
         <div class="flex items-center flex-wrap gap">
-            <VelleIcon Name="search" />
-            <VelleIcon Name="circle-check" />
+            <VelleIcon Name="rocket" />
+            <VelleIcon Name="sparkles" />
+            <VelleIcon Name="shield-check" />
+            <VelleIcon Name="terminal" />
+            <VelleIcon Name="credit-card" />
+            <VelleIcon Name="search" Label="Search" />
             <VelleIcon Name="settings" />
-            <VelleIcon Name="upload" />
-            <VelleIcon Name="download" />
-            <VelleIcon Name="calendar" />
-            <VelleIcon Name="sun" Label="Light theme" />
-            <VelleIcon Name="moon" Label="Dark theme" />
+            <VelleIcon Name="loading" Label="Loading" />
+        </div>
+        break;
+
+    case "icon-gallery":
+        <div class="docs-icon-grid">
+            @foreach (var iconName in BundledIconNames)
+            {
+                <button type="button"
+                        class="docs-icon-tile"
+                        data-copy-token="@($"<VelleIcon Name=\"{iconName}\" />")"
+                        title="@($"Copy <VelleIcon Name=\"{iconName}\" />")">
+                    <VelleIcon Name="@iconName" style="--icon-size: 1.35rem" />
+                    <span>@iconName</span>
+                </button>
+            }
+        </div>
+        break;
+
+    case "icon-custom":
+        <div class="flex items-center flex-wrap gap">
+            <VelleIcon Name="heart" style="--icon-size: 1.5rem; --icon-color: var(--red-500)" />
+            <VelleIcon Name="star" style="--icon-size: 1.75rem; --icon-color: var(--amber-500)" />
+            <VelleIcon Name="circle-check" style="--icon-size: 2rem; --icon-color: var(--green-600)" />
         </div>
         break;
 
@@ -248,6 +271,12 @@
 
 @code {
     [Parameter] public string Id { get; set; } = "";
+
+    private static readonly IReadOnlyList<string> BundledIconNames = new Velle.Registry()["icons"].Classes
+        .Select(item => item.Name)
+        .Where(name => name.StartsWith("icon--", StringComparison.Ordinal))
+        .Select(name => name["icon--".Length..])
+        .ToArray();
 
     private static readonly IReadOnlyList<VelleBreadcrumbItem> BreadcrumbItems =
     [

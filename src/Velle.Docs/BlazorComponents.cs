@@ -512,37 +512,68 @@ internal static class BlazorComponents
             Slug: "velle-icon",
             Name: "VelleIcon",
             Category: "Elements",
-            Summary: "CSS mask icon backed by Velle's bundled Lucide icon set that inherits text color and scales via --icon-size.",
-            Badges: ["Blazor Static SSR", "Lucide Icons"],
+            Summary: "Renders any of 2,400+ official Lucide icons server-side as crisp inline SVG (zero CSS bloat, zero extra HTTP requests), with automatic fallback to CSS mask icons for loading and custom SVGs.",
+            Badges: ["Blazor Static SSR", "Full Lucide Set (2,400+)"],
             CssComponent: "icons",
             Examples:
             [
-                new("icon-basic", "Decorative and labeled icons",
-                    "Icons default to aria-hidden=\"true\". Provide Label when an icon carries standalone meaning.",
+                new("icon-basic", "Use any Lucide icon by name",
+                    "Pass any icon name from lucide.dev/icons — VelleIcon resolves it server-side from an embedded Brotli catalog and emits clean inline SVG.",
+                    "",
                     """
-                    <div class="flex items-center gap">
-                      <span class="icon icon--circle-check" aria-hidden="true"></span>
-                      <span class="icon icon--search" aria-hidden="true"></span>
-                      <span class="icon icon--download" aria-hidden="true"></span>
-                      <span class="icon icon--loading" aria-hidden="true"></span>
-                    </div>
-                    """,
-                    """
-                    <VelleIcon Name="circle-check" />
+                    <VelleIcon Name="rocket" />
+                    <VelleIcon Name="sparkles" />
+                    <VelleIcon Name="shield-check" />
+                    <VelleIcon Name="terminal" />
+                    <VelleIcon Name="credit-card" />
                     <VelleIcon Name="search" Label="Search" />
-                    <VelleIcon Name="download" />
-                    <VelleIcon Name="loading" />
+                    <VelleIcon Name="loading" Label="Loading" />
+                    """),
+                new("icon-gallery", "Popular icon quick-pick gallery",
+                    "Click any tile below to copy its Razor tag. Every icon on lucide.dev/icons works the exact same way — over 2,400 icons are embedded with zero client CSS overhead.",
+                    "",
+                    """
+                    @* Browse all 2,400+ names at https://lucide.dev/icons *@
+                    <VelleIcon Name="pencil" />
+                    <VelleIcon Name="trash-2" />
+                    <VelleIcon Name="grip-vertical" />
+                    """),
+                new("icon-custom", "Sizing, coloring, stroke width, and custom SVGs",
+                    "Override --icon-size, --icon-color, or StrokeWidth. For non-Lucide custom brand icons, define one CSS rule with --svg and VelleIcon falls back to <span class=\"icon icon--...\"> automatically.",
+                    "",
+                    """
+                    <VelleIcon Name="heart" style="--icon-size: 1.5rem; --icon-color: var(--red-500)" />
+                    <VelleIcon Name="star" StrokeWidth="1.5" style="--icon-size: 1.75rem; --icon-color: var(--amber-500)" />
+
+                    @* Custom non-Lucide icon in app.css: *@
+                    @* .icon--brand-mark { --svg: url("/icons/brand-mark.svg"); } *@
+                    <VelleIcon Name="brand-mark" />
                     """),
             ],
             Parameters:
             [
-                new("Name", "string", true, "—", "Velle icon slug matching .icon--* (e.g. \"circle-check\", \"search\", \"loading\")."),
+                new("Name", "string", true, "—", "Any official Lucide icon slug (e.g. \"rocket\", \"circle-check\"), \"loading\", or a custom .icon--* CSS slug."),
                 new("Label", "string?", false, "null", "Optional accessible label; when omitted, aria-hidden=\"true\" is applied."),
-                new("Class", "string?", false, "null", "Extra CSS classes merged onto the icon span."),
-                new("AdditionalAttributes", "Dictionary<string, object>?", false, "null", "Extra HTML attributes splatted onto <span>."),
+                new("StrokeWidth", "double", false, "2", "SVG stroke-width applied to inline Lucide icons."),
+                new("Class", "string?", false, "null", "Extra CSS classes merged onto the icon element."),
+                new("AdditionalAttributes", "Dictionary<string, object>?", false, "null", "Extra HTML attributes splatted onto <svg> or <span>."),
             ],
-            Types: [],
-            Notes: ["See the Icons CSS reference for the complete gallery of bundled Lucide icon names."]),
+            Types:
+            [
+                new("VelleIcons", "static class", "Programmatic lookup for the embedded Lucide icon catalog.",
+                [
+                    new("Count", "Total number of Lucide icon names available."),
+                    new("Names", "Read-only collection of all embedded Lucide icon slugs."),
+                    new("Contains(string? name)", "Returns true if the slug exists in the embedded catalog."),
+                    new("TryGetSvgBody(string? name, out string svgBody)", "Looks up the inner SVG geometry for a Lucide slug."),
+                ]),
+            ],
+            Notes:
+            [
+                "All 2,400+ Lucide icons are stored in a single ~77 KB Brotli-compressed embedded resource inside Velle.Blazor.dll — browsers only receive the ~100 bytes of SVG for icons actually rendered on the page.",
+                "Works automatically across VelleAlert, VelleMenuItem, VelleCommandItem, VelleListRow, and VelleFlash via their Icon parameter.",
+                "The spinning \"loading\" icon and any user-defined .icon--* CSS masks continue to render as <span class=\"icon icon--...\">.",
+            ]),
 
         new(
             Slug: "velle-kbd",
