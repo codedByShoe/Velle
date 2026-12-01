@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <AssemblyMetadata Include="BlazorVersion" Value="$(VelleBlazorVersion)" />
-    <PackageReference Include="Scriban" Version="7.6.1" />
     <ProjectReference Include="../Velle.Blazor/Velle.Blazor.csproj" />
     <Compile Include="../Shared/Registry.cs" Link="Registry.cs" />
     <EmbeddedResource Include="../../registry/**/*"
@@ -17,8 +16,10 @@
     <EmbeddedResource Include="Assets/**/*"
                       LogicalName="docs/assets/%(RecursiveDir)%(Filename)%(Extension)"
                       WithCulture="false" />
-    <EmbeddedResource Include="Templates/*.html;Templates/*.md"
+    <EmbeddedResource Include="Templates/*.md"
                       LogicalName="docs/templates/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Examples/*.razor"
+                      LogicalName="docs/examples/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../Velle.Blazor/wwwroot/**/*"
                       Exclude="../Velle.Blazor/wwwroot/lib/README.md"
                       LogicalName="blazor-assets/%(RecursiveDir)%(Filename)%(Extension)"

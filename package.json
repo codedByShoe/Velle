@@ -9,7 +9,7 @@
     "test:blazor": "playwright test --config test/blazor/playwright.config.js",
     "test:tool": "node --test test/tool/*.test.js",
     "test:docs": "node --test test/docs/*.test.js",
-    "docs:dev": "dotnet run --project src/Velle.Docs -- --serve"
+    "docs:dev": "dotnet run --project src/Velle.Docs -- --docs-only --serve"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

@@ -1,0 +1,136 @@
+@namespace Velle.Docs.Pages
+
+<html lang="en" data-color-scheme>
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@Page.Title · Velle</title>
+  <script>try {document.documentElement.dataset.colorScheme = localStorage.getItem("color_scheme") || "system"} catch { }</script>
+  <link rel="stylesheet" href="assets/velle.css" />
+  @if (Page.BlazorComponent is { } blazor)
+  {
+    @foreach (var stylesheet in blazor.Stylesheets)
+    {
+      <link rel="stylesheet" href="@stylesheet" />
+    }
+  }
+  <link rel="stylesheet" href="assets/docs.css" />
+  <script type="module" src="assets/docs.js"></script>
+  <script type="module" src="assets/blazor-boot.js"></script>
+</head>
+
+<body x-data="docsShell" x-on:click="onClick" x-on:submit="onSubmit">
+  <VelleLayout Variant="VelleLayoutVariant.Sidebar" Class="docs-body" HeaderClass="justify-between docs-header"
+               SidebarClass="docs-sidebar" MainClass="docs-main">
+    <Header>
+      <div class="flex items-center gap">
+        <div class="hide@md">
+          <VelleSheet Id="docs_nav" Side="VelleSheetSide.Left" Label="Navigation" ShowCloseButton="false"
+                      ContentClass="p-2" style="--sheet-size: 18rem;">
+            <Trigger>
+              <VelleButton IconOnly="true" aria-haspopup="dialog" aria-controls="docs_nav" aria-label="Open navigation"
+                           x-on:click="show">
+                <VelleIcon Name="panel-left" />
+              </VelleButton>
+            </Trigger>
+            <ChildContent>
+              <DocsNav Page="Page" />
+            </ChildContent>
+          </VelleSheet>
+        </div>
+
+        <VelleButton IconOnly="true" Variant="VelleButtonVariant.Borderless" Class="show@md" aria-label="Toggle sidebar"
+                     x-on:click="toggle">
+          <VelleIcon Name="panel-left" />
+        </VelleButton>
+
+        <a class="docs-brand" href="index.html">
+          <span class="docs-brand__mark" aria-hidden="true">V</span>
+          <span class="font-bold text-lg">Velle</span>
+        </a>
+        <span class="docs-pill docs-pill--accent show@sm">Velle.Blazor @Page.Site.BlazorVersion</span>
+      </div>
+
+      <div class="flex items-center gap-half">
+        <VelleButton Href="velle-button.html" Size="VelleButtonSize.Small" Variant="VelleButtonVariant.Borderless"
+                     Class="show@md">Components</VelleButton>
+        <VelleButton Href="tokens.html" Size="VelleButtonSize.Small" Variant="VelleButtonVariant.Borderless"
+                     Class="show@md">Tokens</VelleButton>
+        <VelleButton Href="llms.txt" Size="VelleButtonSize.Small" Variant="VelleButtonVariant.Borderless"
+                     Class="show@sm">llms.txt</VelleButton>
+        <VelleButton Href="@Page.Site.Repo" Size="VelleButtonSize.Small" Variant="VelleButtonVariant.Borderless">GitHub
+        </VelleButton>
+        <VelleColorScheme Id="docs_color_scheme" Class="btn--borderless"
+                          Placement="VellePopoverPlacement.BlockEndEnd" />
+      </div>
+    </Header>
+
+    <Sidebar>
+      <DocsNav Page="Page" />
+    </Sidebar>
+
+    <ChildContent>
+      <div class="docs-shell">
+        <article class="docs-content">
+          @switch (Page.Kind)
+          {
+            case PageKind.Index:
+              <IndexPage Page="Page" />
+              break;
+            case PageKind.JavaScript:
+              <JavascriptPage />
+              break;
+            case PageKind.Tokens:
+              <TokensPage Page="Page" />
+              break;
+            case PageKind.Utilities:
+              <UtilitiesPage Page="Page" />
+              break;
+            case PageKind.BlazorComponent:
+              <ComponentPage Page="Page" />
+              break;
+          }
+
+          @if (Page.Previous is not null || Page.Next is not null)
+          {
+            <nav class="docs-pager" aria-label="Page navigation">
+              @if (Page.Previous is not null)
+              {
+                <a class="docs-pager__link" href="@Page.Previous.Href">
+                  <span class="docs-pager__label">← Previous</span>
+                  <span class="docs-pager__title">@Page.Previous.Title</span>
+                </a>
+              }
+              else
+              {
+                <span></span>
+              }
+              @if (Page.Next is not null)
+              {
+                <a class="docs-pager__link docs-pager__link--next" href="@Page.Next.Href">
+                  <span class="docs-pager__label">Next →</span>
+                  <span class="docs-pager__title">@Page.Next.Title</span>
+                </a>
+              }
+            </nav>
+          }
+        </article>
+
+        <aside class="docs-toc" aria-label="On this page" x-data="docsToc" x-bind:hidden="isHidden" data-docs-toc
+               hidden>
+          <div class="docs-toc__inner">
+            <p class="docs-toc__title">On this page</p>
+            <ul class="docs-toc__list" x-ref="list" data-docs-toc-list></ul>
+          </div>
+        </aside>
+      </div>
+    </ChildContent>
+  </VelleLayout>
+</body>
+
+</html>
+
+@code {
+  [Parameter, EditorRequired] public Page Page { get; set; } = null!;
+}

@@ -1,0 +1,61 @@
+@namespace Velle.Docs.Pages
+
+<header class="docs-intro">
+    <p class="docs-eyebrow">Design System · <code>velle.css</code></p>
+    <h1>Tokens</h1>
+    <p class="docs-lead">Design tokens are CSS custom properties defined on <code>:root</code> and included automatically by <code>&lt;VelleStyles /&gt;</code>. Click any color swatch to copy its <code>var(...)</code> reference.</p>
+</header>
+
+@foreach (var tokenFile in Page.Tokens)
+{
+    var sectionId = Documentation.Slugify(tokenFile.Title);
+    <section class="docs-section" aria-labelledby="@sectionId">
+        <h2 id="@sectionId">@tokenFile.Title <span class="text-sm font-normal text-subtle">tokens/@tokenFile.File</span></h2>
+        @foreach (var section in tokenFile.Sections)
+        {
+            @if (!string.IsNullOrEmpty(section.Title))
+            {
+                <h3>@(section.Title)</h3>
+            }
+            @if (section.Tokens.Count > 0 && section.Tokens[0].Color)
+            {
+                <div class="docs-swatches">
+                    @foreach (var token in section.Tokens)
+                    {
+                        <button type="button" class="docs-swatch" data-copy-token="var(@token.Name)" title="Copy var(@token.Name)">
+                            <span class="docs-swatch__color" style="@token.Swatch"></span>
+                            <code>@token.Name</code>
+                        </button>
+                    }
+                </div>
+            }
+            else
+            {
+                <VelleTable Class="docs-table">
+                    <Header>
+                        <tr><th>Variable</th><th>Value</th></tr>
+                    </Header>
+                    <Body>
+                        @foreach (var token in section.Tokens)
+                        {
+                            <tr>
+                                <td><code>@token.Name</code></td>
+                                <td>
+                                    <code>@token.Value</code>
+                                    @if (!string.IsNullOrEmpty(token.Comment))
+                                    {
+                                        <text> </text><span class="text-subtle">@token.Comment</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </Body>
+                </VelleTable>
+            }
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public Page Page { get; set; } = null!;
+}

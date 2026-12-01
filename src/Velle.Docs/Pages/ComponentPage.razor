@@ -1,0 +1,169 @@
+@namespace Velle.Docs.Pages
+
+@if (Page.BlazorComponent is { } component)
+{
+    var meta = component.Metadata;
+    <header class="docs-intro">
+        <p class="docs-eyebrow">Blazor Component · <code>Velle.Blazor</code></p>
+        <h1>@meta.Name</h1>
+        <p class="docs-lead">@meta.Summary</p>
+        <div class="flex items-center flex-wrap gap-half">
+            @foreach (var badge in meta.Badges)
+            {
+                <span class="docs-pill">@badge</span>
+            }
+        </div>
+    </header>
+
+    <section class="docs-section" aria-labelledby="usage">
+        <h2 id="usage">Usage</h2>
+        @foreach (var example in component.Examples)
+        {
+            <div class="docs-example">
+                <h3 id="@example.Id"><a href="#@example.Id">@example.Title</a></h3>
+                @if (!string.IsNullOrEmpty(example.Description))
+                {
+                    <p class="text-sm text-subtle">@example.Description</p>
+                }
+
+                @if (!string.IsNullOrEmpty(example.FrameDoc))
+                {
+                    <iframe class="docs-frame-preview"
+                            srcdoc="@example.FrameDoc"
+                            title="@example.Title preview"
+                            style="@(!string.IsNullOrEmpty(example.FrameHeight) ? $"block-size: {example.FrameHeight}" : null)"></iframe>
+                }
+                else if (!string.IsNullOrEmpty(example.PreviewHtml))
+                {
+                    <div class="docs-preview">
+                        @((MarkupString)example.PreviewHtml)
+                    </div>
+                }
+
+                <DocsCodeBlock Language="razor" Code="@example.RazorCode" />
+            </div>
+        }
+    </section>
+
+    @if (meta.Parameters.Length > 0)
+    {
+        <section class="docs-section" aria-labelledby="parameters">
+            <h2 id="parameters">Parameters</h2>
+            <VelleTable Class="docs-table">
+                <Header>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Type</th>
+                        <th>Default</th>
+                        <th>Description</th>
+                    </tr>
+                </Header>
+                <Body>
+                    @foreach (var param in meta.Parameters)
+                    {
+                        <tr>
+                            <td>
+                                <code>@param.Name</code>
+                                @if (param.Required)
+                                {
+                                    <text> </text><span class="docs-pill docs-pill--required">Required</span>
+                                }
+                            </td>
+                            <td><code>@param.Type</code></td>
+                            <td><code>@param.Default</code></td>
+                            <td>@param.Description</td>
+                        </tr>
+                    }
+                </Body>
+            </VelleTable>
+        </section>
+    }
+
+    @if (meta.Companions.Length > 0)
+    {
+        <section class="docs-section" aria-labelledby="companion-components">
+            <h2 id="companion-components">Companion components</h2>
+            @foreach (var companion in meta.Companions)
+            {
+                <h3 id="@Documentation.Slugify(companion.Name)"><code>@companion.Name</code></h3>
+                @if (!string.IsNullOrEmpty(companion.Summary))
+                {
+                    <p class="text-sm text-subtle">@companion.Summary</p>
+                }
+                @if (companion.Parameters.Length > 0)
+                {
+                    <VelleTable Class="docs-table">
+                        <Header>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Default</th>
+                                <th>Description</th>
+                            </tr>
+                        </Header>
+                        <Body>
+                            @foreach (var param in companion.Parameters)
+                            {
+                                <tr>
+                                    <td>
+                                        <code>@param.Name</code>
+                                        @if (param.Required)
+                                        {
+                                            <text> </text><span class="docs-pill docs-pill--required">Required</span>
+                                        }
+                                    </td>
+                                    <td><code>@param.Type</code></td>
+                                    <td><code>@param.Default</code></td>
+                                    <td>@param.Description</td>
+                                </tr>
+                            }
+                        </Body>
+                    </VelleTable>
+                }
+            }
+        </section>
+    }
+
+    @if (meta.Types.Length > 0)
+    {
+        <section class="docs-section" aria-labelledby="types">
+            <h2 id="types">Supporting types</h2>
+            @foreach (var type in meta.Types)
+            {
+                <h3 id="@Documentation.Slugify(type.Name)"><code>@type.Name</code> <span class="docs-pill">@type.Kind</span></h3>
+                <p class="text-sm text-subtle">@type.Description</p>
+                <VelleTable Class="docs-table">
+                    <Header>
+                        <tr><th>Member</th><th>Description</th></tr>
+                    </Header>
+                    <Body>
+                        @foreach (var member in type.Members)
+                        {
+                            <tr>
+                                <td><code>@member.Name</code></td>
+                                <td>@member.Description</td>
+                            </tr>
+                        }
+                    </Body>
+                </VelleTable>
+            }
+        </section>
+    }
+
+    @if (meta.Notes.Length > 0)
+    {
+        <section class="docs-section" aria-labelledby="ssr-notes">
+            <h2 id="ssr-notes">Static SSR &amp; behavior notes</h2>
+            <ul class="docs-list">
+                @foreach (var note in meta.Notes)
+                {
+                    <li>@note</li>
+                }
+            </ul>
+        </section>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public Page Page { get; set; } = null!;
+}

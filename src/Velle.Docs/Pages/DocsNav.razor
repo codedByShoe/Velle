@@ -1,0 +1,47 @@
+@namespace Velle.Docs.Pages
+
+<div class="docs-nav" x-data="docsNav" x-on:keydown.window="onShortcut" data-docs-nav>
+    <div class="docs-search">
+        <input type="search"
+               class="input docs-search__input"
+               placeholder="Filter docs..."
+               aria-label="Filter documentation pages"
+               autocomplete="off"
+               x-ref="input"
+               x-on:input="filter"
+               x-on:keydown.escape="clear"
+               data-docs-search />
+        <VelleKbd Class="docs-search__kbd" aria-hidden="true">/</VelleKbd>
+    </div>
+
+    <VelleSidebarMenu Label="Documentation">
+        @foreach (var group in Page.Site.Nav)
+        {
+            <div class="sidebar-menu__group" data-docs-nav-group>
+                <div class="sidebar-menu__group-label" aria-hidden="true">@group.Title</div>
+                <ul class="sidebar-menu__items" aria-label="@group.Title">
+                    @foreach (var link in group.Links)
+                    {
+                        var searchText = $"{link.Title} {link.SearchTerms} {group.Title} {link.Badge}";
+                        <li data-docs-nav-item data-search-text="@searchText">
+                            <a class="btn sidebar-menu__button docs-nav__link"
+                               href="@link.Href"
+                               aria-current="@(link.Href == Page.Href ? "page" : null)">
+                                <span>@link.Title</span>
+                                @if (!string.IsNullOrEmpty(link.Badge))
+                                {
+                                    <span class="docs-nav__badge">@link.Badge</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        <p class="docs-search__empty text-sm text-subtle" x-bind:hidden="hasResults" data-docs-search-empty hidden>No matching pages.</p>
+    </VelleSidebarMenu>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Page Page { get; set; } = null!;
+}

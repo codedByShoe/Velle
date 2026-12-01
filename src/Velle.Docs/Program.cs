@@ -5,15 +5,18 @@ using Velle.Docs;
 
 try
 {
+    const string usage = "Usage: Velle.Docs [--root DIRECTORY] [--docs-only | --dist-only] [--serve [PORT]]";
     if (args is ["-h" or "--help"])
     {
-        Console.WriteLine("Usage: Velle.Docs [--root DIRECTORY] [--serve [PORT]]\n\nBuilds dist/ and docs/ under the given directory (default: current directory).\nPass --serve to start a local HTTP preview server for docs/ (default port: 8080).");
+        Console.WriteLine($"{usage}\n\nBuilds dist/ and docs/ under the given directory (default: current directory).\nPass --docs-only or --dist-only to generate only one target.\nPass --serve to start a local HTTP preview server for docs/ (default port: 8080).");
         return 0;
     }
 
     var root = Directory.GetCurrentDirectory();
     var serve = false;
     var port = 8080;
+    var docsOnly = false;
+    var distOnly = false;
 
     for (var i = 0; i < args.Length; i++)
     {
@@ -28,6 +31,12 @@ try
             case var option when option.StartsWith("-root=", StringComparison.Ordinal):
                 root = Path.GetFullPath(option["-root=".Length..]);
                 break;
+            case "--docs-only":
+                docsOnly = true;
+                break;
+            case "--dist-only":
+                distOnly = true;
+                break;
             case "--serve":
                 serve = true;
                 if (i + 1 < args.Length && int.TryParse(args[i + 1], out var parsedPort))
@@ -41,9 +50,17 @@ try
                 port = inlinePort;
                 break;
             default:
-                throw new ArgumentException("usage: Velle.Docs [--root DIRECTORY] [--serve [PORT]]");
+                throw new ArgumentException(usage);
         }
     }
+
+    if (docsOnly && distOnly)
+        throw new ArgumentException("--docs-only and --dist-only cannot be combined.");
+    if (distOnly && serve)
+        throw new ArgumentException("--dist-only cannot be combined with --serve.");
+
+    var buildDist = !docsOnly;
+    var buildDocs = !distOnly;
 
     var assembly = typeof(Bundles).Assembly;
     var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
@@ -53,13 +70,31 @@ try
     var registry = new Registry();
     var bundles = new Bundles(registry, version);
     var css = bundles.Css();
-    var js = bundles.JavaScript();
-    var distribution = bundles.Distribution(css, js);
-    var docs = new Documentation(registry, bundles, version, blazorVersion).Build(css, js);
+
+    if (buildDist)
+    {
+        var js = bundles.JavaScript();
+        var distribution = bundles.Distribution(css, js);
+        distribution.WriteTo(Path.Combine(root, "dist"));
+    }
+
     var docsRoot = Path.Combine(root, "docs");
-    distribution.WriteTo(Path.Combine(root, "dist"));
-    docs.WriteTo(docsRoot);
-    Console.WriteLine($"Built dist/ and docs/ ({BlazorComponents.All.Count} Blazor components, {registry.Components.Count()} CSS components)");
+    var componentCount = 0;
+    if (buildDocs)
+    {
+        var (docs, count) = new Documentation(registry, bundles, version, blazorVersion).Build(css);
+        componentCount = count;
+        docs.WriteTo(docsRoot);
+    }
+
+    var builtSummary = (buildDist, buildDocs) switch
+    {
+        (true, true) => $"Built dist/ and docs/ ({componentCount} Blazor components)",
+        (true, false) => $"Built dist/ ({registry.Components.Count()} CSS components)",
+        (false, true) => $"Built docs/ ({componentCount} Blazor components)",
+        _ => "",
+    };
+    Console.WriteLine(builtSummary);
 
     if (serve)
     {
@@ -69,7 +104,7 @@ try
     return 0;
 }
 catch (Exception error) when (error is IOException or InvalidDataException or ArgumentException
-    or UnauthorizedAccessException or System.Text.Json.JsonException or Scriban.Syntax.ScriptRuntimeException or HttpListenerException)
+    or UnauthorizedAccessException or System.Text.Json.JsonException or HttpListenerException)
 {
     Console.Error.WriteLine($"docsgen: {error.Message}");
     return 1;

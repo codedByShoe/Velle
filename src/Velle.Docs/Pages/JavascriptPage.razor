@@ -1,0 +1,111 @@
+@namespace Velle.Docs.Pages
+
+<header class="docs-intro">
+    <p class="docs-eyebrow">Architecture · <code>Velle.Blazor</code></p>
+    <h1>Alpine &amp; Interop</h1>
+    <p class="docs-lead">
+        <code>Velle.Blazor</code> pairs Blazor Static SSR with a locally bundled <strong>Alpine.js CSP</strong> build
+        loaded automatically via Blazor's JavaScript initializer — zero <code>unsafe-eval</code>, zero manual script tags,
+        and automatic DOM sync across enhanced navigation and form posts.
+    </p>
+</header>
+
+<section class="docs-section" aria-labelledby="initializer">
+    <h2 id="initializer">Automatic JS initializer</h2>
+    <p>
+        ASP.NET Core Blazor automatically discovers and runs
+        <code>_content/Velle.Blazor/Velle.Blazor.lib.module.js</code> whenever <code>blazor.web.js</code> starts.
+        In <code>afterWebStarted(blazor)</code>, Velle:
+    </p>
+    <ul class="docs-list">
+        <li>Uses an existing <code>window.Alpine</code> if your app loaded Alpine itself, or exposes Velle's bundled Alpine.js CSP build on <code>window.Alpine</code>.</li>
+        <li>Registers Velle's Alpine components along with vendored <code>@@alpinejs/mask</code> and <code>@@alpinejs/sort</code> plugins.</li>
+        <li>Dispatches <code>velle:before-start</code> on <code>window</code> so your app can register custom plugins, components, or stores before startup.</li>
+        <li>Starts Alpine once and wires Blazor's <code>enhancedload</code> event to dispatch <code>velle-enhanced-load</code>.</li>
+    </ul>
+</section>
+
+<section class="docs-section" aria-labelledby="enhanced-navigation">
+    <h2 id="enhanced-navigation">Enhanced navigation &amp; form sync</h2>
+    <p>
+        When a user follows an enhanced link or submits an <code>EditForm Enhance</code>, Blazor patches the DOM in place
+        without a full page reload. Velle listens for Blazor's <code>enhancedload</code> event and broadcasts a
+        <code>velle-enhanced-load</code> event on <code>window</code> so mounted Alpine components re-sync with updated
+        server-rendered attributes, validation state, and form values — and tear down cleanly when navigated away.
+    </p>
+    <p class="text-sm text-subtle">
+        Component-specific sync details (such as dialog <code>Open</code> persistence or lazy-loaded pickers and editors)
+        are documented on each component's own page.
+    </p>
+</section>
+
+<section class="docs-section" aria-labelledby="extending-alpine">
+    <h2 id="extending-alpine">Extending Alpine.js</h2>
+    <p>
+        Register a listener for <code>velle:before-start</code> before <code>blazor.web.js</code> loads to attach your own
+        components, stores, or third-party Alpine plugins to the same Alpine instance right before <code>Alpine.start()</code> runs.
+    </p>
+
+    <h3 id="alpine-plugins">Registering Alpine plugins (e.g. Alpine AJAX)</h3>
+    <p>
+        Pass any Alpine plugin to <code>Alpine.plugin(...)</code> inside <code>velle:before-start</code>. For example, to
+        add <a class="text-link" href="https://alpine-ajax.js.org/">Alpine AJAX</a> alongside Velle:
+    </p>
+    <DocsCodeBlock Language="html" Code="@AlpinePluginSnippet" />
+    <p class="text-sm text-subtle">
+        You can vendor the plugin file under <code>wwwroot/lib/</code> and reference it via <code>@@Assets[...]</code> for
+        self-hosted, fingerprinted delivery. If you need a plugin that requires the standard (non-CSP) Alpine build,
+        load and assign your own <code>window.Alpine</code> before <code>blazor.web.js</code> — Velle automatically reuses it.
+    </p>
+
+    <h3 id="custom-components">Registering custom components</h3>
+    <p>
+        Define reusable CSP-safe components with <code>Alpine.data(...)</code> in the same <code>velle:before-start</code> listener:
+    </p>
+    <DocsCodeBlock Language="js" Code="@CustomComponentSnippet" />
+    <p class="text-sm text-subtle">
+        Because Velle ships the Alpine.js CSP build, define methods and computed getters inside <code>Alpine.data(...)</code>
+        and bind them by name (e.g. <code>x-on:click="increment"</code>, <code>x-text="count"</code>) instead of inline JS expressions.
+    </p>
+</section>
+
+<section class="docs-section" aria-labelledby="asset-layout">
+    <h2 id="asset-layout">Static web asset paths</h2>
+    <VelleTable Class="docs-table">
+        <Header>
+            <tr><th>Asset path</th><th>Purpose</th></tr>
+        </Header>
+        <Body>
+            <tr><td><code>_content/Velle.Blazor/Velle.Blazor.lib.module.js</code></td><td>Blazor JS initializer (loaded automatically by <code>blazor.web.js</code>).</td></tr>
+            <tr><td><code>_content/Velle.Blazor/css/velle.css</code></td><td>Core reset, design tokens, component CSS, and utilities.</td></tr>
+            <tr><td><code>_content/Velle.Blazor/css/datepicker.css</code></td><td>Velle theme overrides for Flatpickr (enabled via <code>IncludeDatepicker</code>).</td></tr>
+            <tr><td><code>_content/Velle.Blazor/css/editor.css</code></td><td>Velle theme overrides for Lexxy (enabled via <code>IncludeEditor</code>).</td></tr>
+            <tr><td><code>_content/Velle.Blazor/lib/alpine/alpine-csp.min.js</code></td><td>Bundled Alpine.js CSP build (plus <code>@@alpinejs/mask</code> and <code>@@alpinejs/sort</code>).</td></tr>
+        </Body>
+    </VelleTable>
+</section>
+
+@code {
+    private const string AlpinePluginSnippet = """
+        <!-- Components/App.razor (before blazor.web.js) -->
+        <script type="module">
+          import ajax from "https://cdn.jsdelivr.net/npm/@imacrayon/alpine-ajax@0.12.6/dist/module.esm.js"
+
+          window.addEventListener("velle:before-start", ({ detail: { Alpine } }) => {
+            Alpine.plugin(ajax)
+          })
+        </script>
+        <script src="@Assets["_framework/blazor.web.js"]"></script>
+        """;
+
+    private const string CustomComponentSnippet = """
+        window.addEventListener("velle:before-start", ({ detail: { Alpine } }) => {
+          Alpine.data("myCounter", () => ({
+            count: 0,
+            increment() {
+              this.count++
+            },
+          }))
+        })
+        """;
+}

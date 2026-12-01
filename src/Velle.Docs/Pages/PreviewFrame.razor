@@ -1,0 +1,20 @@
+@namespace Velle.Docs.Pages
+
+<html lang="en" data-color-scheme>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>try { document.documentElement.dataset.colorScheme = localStorage.getItem("color_scheme") || "system" } catch {}</script>
+    <link rel="stylesheet" href="assets/velle.css" />
+    <link rel="stylesheet" href="assets/docs.css" />
+    <script type="module" src="assets/docs.js"></script>
+    <script type="module" src="assets/blazor-boot.js"></script>
+</head>
+<body class="docs-frame" x-data="docsShell" x-on:click="onClick" x-on:submit="onSubmit">
+    @((MarkupString)Html)
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public string Html { get; set; } = "";
+}

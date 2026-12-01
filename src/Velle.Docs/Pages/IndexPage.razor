@@ -1,0 +1,110 @@
+@namespace Velle.Docs.Pages
+
+<header class="docs-hero">
+    <div class="docs-hero__eyebrow">
+        <span class="docs-pill docs-pill--accent">Blazor Static SSR</span>
+        <span class="docs-pill">.NET 10</span>
+        <span class="docs-pill">Alpine.js CSP</span>
+    </div>
+    <h1>Velle</h1>
+    <p class="docs-lead">
+        A <strong>Blazor Static SSR</strong> component library built on plain CSS design tokens and
+        Alpine.js CSP — write Razor components across your entire UI with zero SignalR circuit or WebAssembly payload.
+    </p>
+    <div class="docs-hero__actions">
+        <VelleButton Href="#quick-start" Variant="VelleButtonVariant.Primary">Get started</VelleButton>
+        <VelleButton Href="#components">Browse components</VelleButton>
+        <VelleButton Href="llms.txt" Variant="VelleButtonVariant.Borderless">llms.txt</VelleButton>
+    </div>
+</header>
+
+<section class="docs-section" aria-labelledby="why-velle">
+    <h2 id="why-velle">Built for Static SSR</h2>
+    <div class="docs-feature-grid">
+        <div class="docs-feature-card">
+            <h3>One Razor API</h3>
+            <p>Consistent <code>&lt;Velle*&gt;</code> components with strongly-typed enums, XML hover documentation, <code>[EditorRequired]</code> checks, <code>Class</code>, and <code>AdditionalAttributes</code>.</p>
+        </div>
+        <div class="docs-feature-card">
+            <h3>EditForm &amp; Enhanced Sync</h3>
+            <p>Form controls integrate with <code>EditContext</code> and <code>For</code> expressions, while Alpine.js CSP automatically stays in sync across Blazor enhanced navigation and form posts.</p>
+        </div>
+        <div class="docs-feature-card">
+            <h3>Plain CSS tokens &amp; utilities</h3>
+            <p>One <code>&lt;VelleStyles /&gt;</code> tag ships light/dark semantic tokens, component CSS, and logical layout utilities with automatic .NET 10 asset fingerprinting.</p>
+        </div>
+    </div>
+</section>
+
+<section class="docs-section" aria-labelledby="quick-start">
+    <h2 id="quick-start">Quick start</h2>
+    <p>
+        Requires the <strong>.NET 10 SDK</strong> and a Blazor Web App using Static SSR with
+        <code>app.MapStaticAssets()</code> and <code>blazor.web.js</code>.
+    </p>
+
+    <h3 id="step-install">1. Install <code>Velle.Blazor</code></h3>
+    <p>
+        Install <code>Velle.Blazor</code> (<code>@Page.Site.BlazorVersion</code>) from
+        <a href="https://www.nuget.org/packages/Velle.Blazor/@Page.Site.BlazorVersion">NuGet.org</a>:
+    </p>
+    <DocsCodeBlock Language="sh" Code="@($"dotnet add package Velle.Blazor --version {Page.Site.BlazorVersion}")" />
+
+    <h3 id="step-imports">2. Import the namespace</h3>
+    <p>Add <code>Velle.Blazor</code> to <code>Components/_Imports.razor</code>:</p>
+    <DocsCodeBlock Language="razor" Code="@("@using Velle.Blazor")" />
+
+    <h3 id="step-styles">3. Add <code>&lt;VelleStyles /&gt;</code> in <code>Components/App.razor</code></h3>
+    <p>
+        <code>&lt;VelleStyles /&gt;</code> renders fingerprinted stylesheet links using ASP.NET Core's <code>@@Assets[...]</code> collection.
+        JavaScript loads automatically through Blazor's JS initializer — no manual script tag is needed.
+    </p>
+    <DocsCodeBlock Language="razor" Code="@AppRazorSnippet" />
+</section>
+
+<section class="docs-section" aria-labelledby="agent-skills">
+    <h2 id="agent-skills">AI Agent Skill</h2>
+    <p>
+        Give coding agents accurate <code>Velle.Blazor</code> component patterns, parameters, and Static SSR conventions
+        using the bundled Agent Skill in <a class="text-link" href="@Page.Site.Repo/tree/main/skills/velle-blazor"><code>skills/velle-blazor</code></a>
+        (or point them to <a class="text-link" href="llms.txt"><code>llms.txt</code></a>):
+    </p>
+    <DocsCodeBlock Language="sh" Code="npx skills add codedByShoe/Velle" />
+</section>
+
+<section class="docs-section" aria-labelledby="components">
+    <h2 id="components">Components</h2>
+    <p>Every component below shares the same Razor API: strongly-typed parameters, <code>Class</code> + <code>AdditionalAttributes</code>, XML hover docs, and Static SSR support.</p>
+    @foreach (var group in Page.Site.BlazorGroups)
+    {
+        <h3 id="@Documentation.Slugify(group.Title)">@group.Title</h3>
+        <div class="docs-card-grid">
+            @foreach (var item in group.Components)
+            {
+                <a class="docs-component-card" href="@(item.Slug).html">
+                    <div class="flex items-center justify-between gap-half">
+                        <strong>@item.Name</strong>
+                        <span class="docs-pill docs-pill--accent">Razor</span>
+                    </div>
+                    <p>@item.Summary</p>
+                </a>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Page Page { get; set; } = null!;
+
+    private const string AppRazorSnippet = """
+        <head>
+            ...
+            <VelleStyles IncludeDatepicker="true" IncludeEditor="true" />
+            <HeadOutlet />
+        </head>
+        <body>
+            <Routes />
+            <script src="@Assets["_framework/blazor.web.js"]"></script>
+        </body>
+        """;
+}

@@ -9,7 +9,15 @@ import { fileURLToPath } from "node:url"
 const repo = fileURLToPath(new URL("../..", import.meta.url))
 const scratch = mkdtempSync(join(tmpdir(), "velle-docs-"))
 const generated = join(scratch, "dotnet")
-const retired = ["dist/extensions/htmx.js", "dist/js/htmx.js", "docs/htmx.html", "docs/htmx.md"]
+const retired = [
+  "dist/extensions/htmx.js",
+  "dist/js/htmx.js",
+  "docs/htmx.html",
+  "docs/htmx.md",
+  "docs/button.html",
+  "docs/button.md",
+  "docs/assets/velle.js",
+]
 const source = (...paths) => readFileSync(join(repo, ...paths), "utf8")
 const docs = name => readFileSync(join(generated, "docs", name), "utf8")
 
@@ -30,13 +38,17 @@ function compareTrees(actual, expected) {
   }
 }
 
-before(() => {
-  for (const path of ["dist/extensions", "dist/js", "docs"])
-    mkdirSync(join(generated, path), { recursive: true })
-  for (const path of retired) writeFileSync(join(generated, path), "old generated htmx output")
-
-  execFileSync("dotnet", ["run", "--project", "src/Velle.Docs", "--", "--root", generated],
+function runDocs(...args) {
+  execFileSync("dotnet", ["run", "--project", "src/Velle.Docs", "--", ...args],
     { cwd: repo, encoding: "utf8" })
+}
+
+before(() => {
+  for (const path of ["dist/extensions", "dist/js", "docs/assets"])
+    mkdirSync(join(generated, path), { recursive: true })
+  for (const path of retired) writeFileSync(join(generated, path), "old generated output")
+
+  runDocs("--root", generated)
 })
 after(() => rmSync(scratch, { recursive: true, force: true }))
 
@@ -44,7 +56,22 @@ test("the .NET generator reproduces the committed distribution", () => {
   compareTrees(join(generated, "dist"), join(repo, "dist"))
 })
 
-test("the documentation publishes every Blazor component, roadmap CSS page, asset and LLM reference", () => {
+test("--docs-only and --dist-only target only their respective directories", () => {
+  const docsOnlyDir = join(scratch, "docs-only")
+  const distOnlyDir = join(scratch, "dist-only")
+  mkdirSync(docsOnlyDir, { recursive: true })
+  mkdirSync(distOnlyDir, { recursive: true })
+
+  runDocs("--root", docsOnlyDir, "--docs-only")
+  assert.equal(existsSync(join(docsOnlyDir, "docs", "index.html")), true)
+  assert.equal(existsSync(join(docsOnlyDir, "dist")), false)
+
+  runDocs("--root", distOnlyDir, "--dist-only")
+  assert.equal(existsSync(join(distOnlyDir, "dist", "velle.css")), true)
+  assert.equal(existsSync(join(distOnlyDir, "docs")), false)
+})
+
+test("the documentation publishes every Blazor component, asset, and LLM reference without legacy CSS pages", () => {
   const blazorPages = [
     "velle-styles",
     "velle-accordion", "velle-alert", "velle-avatar", "velle-badge", "velle-breadcrumb",
@@ -61,18 +88,7 @@ test("the documentation publishes every Blazor component, roadmap CSS page, asse
     "velle-auto-animate", "velle-auto-select", "velle-fullscreen", "velle-hotkey",
     "velle-local-time", "velle-timezone-cookie", "velle-toggle-class", "velle-web-share",
   ]
-  const portedCss = new Set([
-    "accordion", "alert", "avatar", "badge", "breadcrumb", "button", "card", "carousel", "chart", "collapsible", "group",
-    "icons", "keyboard", "list", "pagination", "progress", "separator", "skeleton", "sortable",
-    "table", "tabs", "autosave", "check_all", "combobox", "datepicker", "dropzone", "dual_range", "editor", "form",
-    "input", "input_clearable", "input_copyable", "inputmask", "input_otp", "input_revealable", "switch", "toggle",
-    "upload_preview", "command", "confirm", "context_menu", "dialog", "dropdown", "flash", "lightbox",
-    "menu", "popover", "sheet", "color_scheme", "layouts", "resizable", "autoanimate", "autoselect",
-    "fullscreen", "hotkey", "local_time", "timezone_cookie", "toggle_class", "web_share",
-  ])
-  const cssComponents = readdirSync(join(repo, "registry", "components"), { withFileTypes: true })
-    .filter(entry => entry.isDirectory()).map(({ name }) => name)
-  const names = ["guide", "tokens", "utilities", ...blazorPages, ...cssComponents]
+  const names = ["guide", "tokens", "utilities", ...blazorPages]
 
   const llms = docs("llms.txt")
   const full = docs("llms-full.txt")
@@ -82,39 +98,60 @@ test("the documentation publishes every Blazor component, roadmap CSS page, asse
     assert.ok(full.includes(docs(name + ".md")), name)
   }
 
-  const sidebarPages = ["index", "javascript", "tokens", "utilities", ...blazorPages,
-    ...cssComponents.filter(name => !portedCss.has(name))]
+  // Legacy CSS-only component pages and legacy velle.js runtime must not be published in docs/
+  for (const legacy of ["button", "dialog", "layouts", "datepicker", "accordion"]) {
+    assert.equal(existsSync(join(generated, "docs", legacy + ".html")), false, legacy + ".html")
+    assert.equal(existsSync(join(generated, "docs", legacy + ".md")), false, legacy + ".md")
+    assert.equal(llms.includes(`/${legacy}.md)`), false, legacy)
+  }
+  assert.equal(existsSync(join(generated, "docs", "assets", "velle.js")), false)
+
+  const sidebarPages = ["index", "javascript", "tokens", "utilities", ...blazorPages]
   for (const page of sidebarPages) {
     const html = docs(page + ".html")
     assert.ok(html.includes(`href="${page}.html" aria-current="page"`), page)
+    assert.doesNotMatch(html, /assets\/velle\.js/, page)
   }
 
-  for (const file of ["velle.css", "velle.js"]) {
-    assert.equal(docs("assets/" + file), readFileSync(join(generated, "dist", file), "utf8"))
-  }
+  assert.equal(docs("assets/velle.css"), readFileSync(join(generated, "dist", "velle.css"), "utf8"))
   assert.equal(docs(".nojekyll"), "")
   assert.equal(docs("assets/docs.css"), source("src/Velle.Docs/Assets/docs.css"))
   assert.equal(docs("assets/images/avatar.svg"), source("registry/components/avatar/avatar.svg"))
-  assert.match(docs("button.html"), /<div class="docs-preview">[\s\S]*class="btn btn--primary"/)
-  assert.match(docs("layouts.html"), /<iframe class="docs-frame-preview" srcdoc="&lt;!doctype html&gt;/)
-  assert.match(docs("datepicker.html"), /assets\/adapters\/datepicker\.js/)
-  assert.match(docs("assets/adapters/datepicker.js"), /from "\.\.\/velle\.js"/)
-  assert.match(docs("dialog.html"), /href="velle-dialog\.html"/)
+
+  // Reflected parameters, companion components, supporting types, and live Razor previews
   assert.match(docs("velle-button.html"), /VelleButtonVariant/)
   assert.match(docs("velle-button.html"), /assets\/blazor-boot\.js/)
   assert.match(docs("velle-input.html"), /EditContext/)
+  assert.match(docs("velle-list.html"), /VelleListRow/)
+  assert.match(docs("velle-list.html"), /VelleListRowVariant/)
+  assert.match(docs("velle-command.html"), /VelleCommandItem/)
+  assert.match(docs("velle-resizable.html"), /VelleResizablePanel/)
+  assert.match(docs("velle-tabs.html"), /TabItems/)
   assert.match(docs("velle-datepicker.html"), /VelleDatepickerType/)
   assert.match(docs("velle-datepicker.html"), /x-data="velleDatepicker"/)
+  assert.match(docs("velle-datepicker.html"), /assets\/adapters\/datepicker\.css/)
   assert.match(docs("velle-chart.html"), /x-data="velleChart"/)
   assert.match(docs("velle-editor.html"), /x-data="velleEditor"/)
   assert.match(docs("velle-editor.html"), /<lexxy-editor/)
+  assert.match(docs("velle-editor.html"), /VelleAttachmentResult/)
   assert.match(docs("velle-input-mask.html"), /x-mask="\(999\) 999-9999"/)
   assert.match(docs("velle-sortable.html"), /x-sort\.ghost="onSort"/)
   assert.match(docs("velle-layout.html"), /<iframe class="docs-frame-preview"/)
   assert.match(docs("velle-styles.html"), /IncludeDatepicker/)
+  assert.match(docs("velle-icon.html"), /VelleIcons/)
   assert.ok(docs("assets/blazor/Velle.Blazor.lib.module.js").includes("afterWebStarted"))
   assert.ok(docs("assets/blazor-boot.js").includes("Velle.Blazor.lib.module.js"))
+  assert.ok(docs("assets/docs.js").includes("velle:before-start"))
+  assert.ok(docs("assets/highlight.js").includes("export function highlightCode"))
   assert.match(docs("index.html"), /data-docs-search/)
+  assert.match(docs("index.html"), /x-data="docsShell"/)
+  assert.match(docs("index.html"), /x-data="docsNav"/)
+  assert.match(docs("index.html"), /x-data="docsCode"/)
+  assert.match(docs("index.html"), /x-data="docsToc"/)
+  assert.match(docs("index.html"), /x-data="velleToggleClass"/)
+  assert.match(docs("index.html"), /x-data="velleColorScheme"/)
+  assert.match(docs("index.html"), /x-data="velleDialog"/)
+  assert.match(docs("index.html"), /<script type="module" src="assets\/docs\.js"><\/script>[\s\S]*<script type="module" src="assets\/blazor-boot\.js"><\/script>/)
 
   // Every <span class="... icon--*"> must be defined in dist/velle.css, and inline Lucide <svg class="... icon--*"> must have SVG content
   const velleCss = readFileSync(join(generated, "dist", "velle.css"), "utf8")
@@ -131,7 +168,7 @@ test("the documentation publishes every Blazor component, roadmap CSS page, asse
   assert.match(docs("velle-icon.html"), /<svg[^>]*icon--rocket/)
 })
 
-test("regeneration removes retired htmx files and documentation links", () => {
+test("regeneration removes retired htmx and legacy docs files", () => {
   for (const path of retired) assert.equal(existsSync(join(generated, path)), false, path)
   assert.equal(existsSync(join(generated, "dist/extensions")), false)
   for (const path of ["index.html", "javascript.html", "guide.md", "llms.txt", "llms-full.txt"]) {
@@ -139,25 +176,38 @@ test("regeneration removes retired htmx files and documentation links", () => {
   }
 })
 
-test("the generated installation instructions match Velle.Blazor and legacy Velle.Tool versions", () => {
+test("the generated installation instructions match Velle.Blazor and omit legacy runtime docs", () => {
   const blazorVersion = source("Directory.Build.props").match(/<VelleBlazorVersion>([^<]+)<\/VelleBlazorVersion>/)[1]
-  const toolVersion = source("src/VelleVersion.props").match(/<Version>([^<]+)<\/Version>/)[1]
 
   const blazorInstall = `dotnet add package Velle.Blazor --version ${blazorVersion}`
   const blazorPackageUrl = `https://www.nuget.org/packages/Velle.Blazor/${blazorVersion}`
-  const toolInstall = `dotnet tool install Velle.Tool --version ${toolVersion}`
-  const packageUrl = `https://www.nuget.org/packages/Velle.Tool/${toolVersion}`
 
   for (const path of ["index.html", "guide.md", "llms-full.txt"]) {
     const content = docs(path)
     assert.ok(content.includes(blazorInstall), path)
     assert.ok(content.includes(blazorPackageUrl), path)
-    assert.ok(content.includes(toolInstall), path)
-    assert.ok(content.includes(packageUrl), path)
     assert.doesNotMatch(content, /bin\/nuget|\/tmp\/velle-packages/, path)
   }
 
+  for (const path of ["index.html", "javascript.html", "guide.md", "llms.txt"]) {
+    const content = docs(path)
+    assert.doesNotMatch(content, /Legacy <code>velle\.js<\/code>|Legacy CLI|Velle\.Tool/, path)
+  }
+
+  assert.ok(docs("javascript.html").includes("Alpine.plugin(ajax)"))
+  assert.ok(docs("guide.md").includes("Alpine.plugin(ajax)"))
   assert.ok(docs("index.html").includes("VelleStyles"))
-  assert.ok(docs("button.html").includes('value="dotnet tool run velle add button"'))
-  assert.ok(docs("button.md").includes("`<VelleStyles />`"))
+  assert.ok(docs("index.html").includes("npx skills add codedByShoe/Velle"))
+
+  // Sidebar strips the Velle prefix while preserving Velle* in search metadata and component headings
+  const navHtml = docs("velle-button.html").match(/<nav class="sidebar-menu__content"[\s\S]*?<\/nav>/)[0]
+  assert.doesNotMatch(navHtml, /<span>Velle/)
+  assert.ok(navHtml.includes("<span>Accordion</span>"))
+  assert.ok(navHtml.includes("<span>Alert</span>"))
+  assert.ok(navHtml.includes("<span>Avatar</span>"))
+  assert.ok(navHtml.includes("<span>Badge</span>"))
+  assert.ok(navHtml.includes("<span>Input OTP</span>"))
+  assert.ok(navHtml.includes("<span>Styles</span>"))
+  assert.ok(navHtml.includes("VelleButton"))
+  assert.ok(docs("velle-button.html").includes("<h1>VelleButton</h1>"))
 })

@@ -1,14 +1,18 @@
-// Runs the example from the "Writing your own controllers" docs, so it cannot go stale.
+// Verifies custom controller communication on the bundled dist/js/velle.js runtime.
 import { tick, mount } from "./setup.js"
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import { define, controller, controllerFor } from "../../dist/js/velle.js"
 
-const read = path => readFileSync(new URL(path, import.meta.url), "utf8")
-const guide = read("../../src/Velle.Docs/Templates/guide.md")
-const example = guide.match(/```js\n(\/\/ @ts-check\n[^`]*define\("cart"[^`]*)\n```/)[1]
-const markup = guide.match(/```html\n(<div data-counter>[^`]*)\n```/)[1]
+const markup = `<div data-counter>
+  <output data-counter-target="output"></output>
+  <button data-counter-action="increment">Add to cart</button>
+</div>
+
+<nav data-cart data-cart-count="0" data-cart-action="velle:counter:change@window->refresh">
+  <span class="badge" data-cart-target="badge"></span>
+  <span data-cart-target="total"></span>
+</nav>`
 
 const requests = []
 globalThis.fetch = async (url, { signal }) => {
@@ -16,12 +20,54 @@ globalThis.fetch = async (url, { signal }) => {
   return { text: async () => "$12" }
 }
 
-new Function("define", "controller", example.replace(/^import .*$/m, ""))(define, controller)
+define("counter", class extends controller({
+  targets: { output: HTMLElement },
+  values: { count: 0 },
+}) {
+  connect() {
+    this.countChanged()
+  }
 
-test("the HTML docs show the same example as the guide", () => {
-  const page = read("../../src/Velle.Docs/Templates/javascript.html").replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&")
-  assert.ok(page.includes(example))
-  assert.ok(page.includes(markup))
+  increment() {
+    this.count++
+  }
+
+  countChanged() {
+    const { output } = this.$
+    if (output) output.textContent = String(this.count)
+    this.dispatch("change", { count: this.count })
+  }
+})
+
+define("cart", class extends controller({
+  targets: { badge: HTMLElement, total: HTMLElement },
+  values: { count: 0, url: "/cart/total" },
+}) {
+  connect() {
+    this.on(document, "visibilitychange", () => this.#loadTotal())
+    this.countChanged()
+  }
+
+  /** @param {CustomEvent<{ count: number }>} event */
+  refresh(event) {
+    this.count = event.detail.count
+  }
+
+  countChanged() {
+    const { badge } = this.$
+    if (badge) badge.textContent = String(this.count)
+    this.#loadTotal()
+  }
+
+  async #loadTotal() {
+    try {
+      const response = await fetch(this.url, { signal: this.signal })
+      const { total } = this.$
+      if (total) total.textContent = await response.text()
+    } catch (error) {
+      if (!this.signal.aborted) throw error
+    }
+  }
 })
 
 test("the cart follows the counter through its event", async () => {

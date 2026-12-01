@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet run --project src/Velle.Docs
+      - run: dotnet run --project src/Velle.Docs -- --docs-only
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs

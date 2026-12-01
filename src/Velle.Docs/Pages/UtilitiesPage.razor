@@ -1,0 +1,33 @@
+@namespace Velle.Docs.Pages
+
+<header class="docs-intro">
+    <p class="docs-eyebrow">Design System · <code>velle.css</code></p>
+    <h1>Utilities</h1>
+    <p class="docs-lead">Single-purpose classes included in <code>velle.css</code> via <code>&lt;VelleStyles /&gt;</code>. Spacing and sizing use logical properties: <code>b</code> means block (vertical), <code>i</code> means inline (horizontal), <code>s</code> means start, and <code>e</code> means end, so <code>mbe-4</code> is <code>margin-block-end: var(--size-4)</code>.</p>
+</header>
+
+@foreach (var utility in Page.Utilities)
+{
+    var sectionId = Documentation.Slugify(utility.Title);
+    <section class="docs-section" aria-labelledby="@sectionId">
+        <h2 id="@sectionId">@utility.Title</h2>
+        <VelleTable Class="docs-table">
+            <Header>
+                <tr><th>Class</th><th>Declarations</th></tr>
+            </Header>
+            <Body>
+                @foreach (var rule in utility.Rules)
+                {
+                    <tr>
+                        <td><code>.@rule.Class</code></td>
+                        <td><code>@rule.Declarations</code></td>
+                    </tr>
+                }
+            </Body>
+        </VelleTable>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public Page Page { get; set; } = null!;
+}

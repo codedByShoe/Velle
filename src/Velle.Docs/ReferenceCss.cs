@@ -80,12 +80,12 @@ internal static class ReferenceCss
     private static bool IsHeading(Match match) => match.Success && !match.Groups[1].Value.Contains("****", StringComparison.Ordinal);
 }
 
-internal sealed record TokenFile(string Title, string File, List<TokenSection> Sections);
-internal sealed record TokenSection(string Title, List<Token> Tokens);
-internal sealed record Token(string Name, string Value, string Comment, bool Color)
+public sealed record TokenFile(string Title, string File, List<TokenSection> Sections);
+public sealed record TokenSection(string Title, List<Token> Tokens);
+public sealed record Token(string Name, string Value, string Comment, bool Color)
 {
     public string Swatch => $"background: var({Name})";
 }
 
-internal sealed record UtilitySection(string Title, List<UtilityRule> Rules);
-internal sealed record UtilityRule(string Class, string Declarations);
+public sealed record UtilitySection(string Title, List<UtilityRule> Rules);
+public sealed record UtilityRule(string Class, string Declarations);

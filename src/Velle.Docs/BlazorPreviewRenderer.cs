@@ -17,13 +17,15 @@ internal sealed class BlazorPreviewRenderer : IAsyncDisposable
     }
 
     public string Render<TComponent>(string exampleId) where TComponent : IComponent =>
+        RenderComponent<TComponent>(new Dictionary<string, object?> { ["Id"] = exampleId });
+
+    public string RenderDocument<TComponent>(Dictionary<string, object?> parameters) where TComponent : IComponent =>
+        "<!doctype html>\n" + RenderComponent<TComponent>(parameters);
+
+    private string RenderComponent<TComponent>(Dictionary<string, object?> parameters) where TComponent : IComponent =>
         renderer.Dispatcher.InvokeAsync(async () =>
         {
-            var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
-            {
-                ["Id"] = exampleId,
-            });
-            var output = await renderer.RenderComponentAsync<TComponent>(parameters);
+            var output = await renderer.RenderComponentAsync<TComponent>(ParameterView.FromDictionary(parameters));
             return output.ToHtmlString().Trim();
         }).GetAwaiter().GetResult();
 

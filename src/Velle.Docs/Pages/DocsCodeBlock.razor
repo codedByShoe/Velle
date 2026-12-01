@@ -1,0 +1,21 @@
+@namespace Velle.Docs.Pages
+
+<div class="docs-code" x-data="docsCode" data-lang="@Language">
+    <div class="docs-code__header">
+        <span class="docs-code__lang">@Language</span>
+        <VelleButton Size="VelleButtonSize.Small"
+                     Variant="VelleButtonVariant.Borderless"
+                     Class="docs-code__copy"
+                     x-on:click="copy"
+                     data-copy-button>
+            <VelleIcon Name="copy" />
+            <span x-text="buttonLabel">Copy</span>
+        </VelleButton>
+    </div>
+    <pre><code x-ref="code">@Code</code></pre>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Language { get; set; } = "";
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+}
